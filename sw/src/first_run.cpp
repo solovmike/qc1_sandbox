@@ -49,8 +49,10 @@ int main()
 	moteus::PositionMode::Command cmd;
 
 #if 1
-try {
 	while (true) {
+		using clock = std::chrono::steady_clock;	
+		std::chrono::microseconds period;
+		const auto start = clock::now();
 		
 		commands.clear();
 		replies.clear();
@@ -83,6 +85,8 @@ try {
 		status_count++;
 		if (status_count > kStatusPeriod) {
 
+		std::cout << period.count() << "\t";
+
 		printf("Mode: %2d/%2d  position: %6.3f/%6.3f  temp: %4.1f/%4.1f  \r",
 		     static_cast<int>(v1.mode), static_cast<int>(v2.mode),
 		     v1.position, v2.position,
@@ -92,13 +96,12 @@ try {
 		status_count = 0;
 		}
 
-		std::chrono::milliseconds delay{80};
-		std::this_thread::sleep_for(delay);
+		std::chrono::milliseconds delay{2};
+		std::this_thread::sleep_until(start+delay);
+
+		const auto end = clock::now();
+		period = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
 	}
-}
-catch (std::exception ex) {
-	for(const auto &c : controllers) c->SetStop();
-}
 #endif
 }
 
